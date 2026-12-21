@@ -15,7 +15,7 @@ SolidCraft Desktop-இல் ஏற்கெனவே உள்ள துளை�
 
 ## SolidInserts-ஐ முயற்சி செய்யுங்கள்
 
-SolidInserts 1.3.1, அதிகாரப்பூர்வ [SolidCraft Desktop 0.46.2](https://github.com/tangency-labs/solidcraft/releases/tag/v0.46.2) மற்றும் [SolidCraft Desktop 0.48.1](https://github.com/tangency-labs/solidcraft/releases/tag/v0.48.1) பதிப்புகளில் திருத்தம் இல்லாமலேயே இயங்கும். 0.48.1 உடனான இணக்கத்தன்மை Linux-இல் சரிபார்க்கப்பட்டது.
+**[SolidInserts 1.4.0](../workshop.md) · [SolidCraft Desktop ≥ 0.53.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.53.0)**
 
 1. செருகுநிரலின் ZIP கோப்பை [வெளியீடுகள் பக்கத்திலிருந்து](https://github.com/NoOneExceptEnderk/SolidInserts/releases) பதிவிறக்கலாம். அல்லது கீழுள்ள கட்டளைகளால் செருகுநிரலைத் தொகுத்து `dist/solidinserts-<version>.zip` கோப்பை உருவாக்குங்கள்.
 2. **File → Plugins…** வழியாக ZIP கோப்பை நிறுவுங்கள். கைமுறையாக நிறுவ, வளங்கள் உட்பட முழு `solidinserts` கோப்புறையையும் உங்கள் கணினியின் செருகுநிரல் கோப்புறையில் பிரித்தெடுங்கள்.
@@ -26,7 +26,7 @@ SolidInserts 1.3.1, அதிகாரப்பூர்வ [SolidCraft Desktop 
    | Windows | `%LOCALAPPDATA%\SolidCraft\plugins\` |
    | macOS | `~/Library/Application Support/SolidCraft/plugins/` |
 
-3. [Ø3 மற்றும் Ø4 மிமீ துளைகள் உள்ள மாதிரியைத்](../../examples/pilot-holes.sc) திறக்கவும். **Model → Plugins → Insert Seats** என்பதைத் திறக்கவும். **Hole rims** புலத்தில், செருகி நுழையும் பக்கத்திலுள்ள வட்ட விளிம்புகளைத் தேர்ந்தெடுக்கவும். வரிசையையும் திருகிழை அளவையும் தேர்ந்தெடுத்து, முன்னோட்டத்தைச் சரிபார்த்து **Run** அழுத்தவும். வெட்டுகளின் முடிவை [முடிக்கப்பட்ட மாதிரியில்](../../examples/insert-seats.sc) பார்க்கலாம்.
+3. [Ø3 மற்றும் Ø4 மிமீ துளைகள் உள்ள மாதிரியைத்](../../examples/pilot-holes.sc) திறக்கவும். **Model → Plugins → Insert Seats** என்பதைத் திறக்கவும். **Hole locations** புலத்தில், செருகி நுழையும் பக்கத்திலுள்ள வட்ட விளிம்புகளைத் தேர்ந்தெடுக்கவும். வரிசையையும் திருகிழை அளவையும் தேர்ந்தெடுத்து, முன்னோட்டத்தைச் சரிபார்த்து **Run** அழுத்தவும். வெட்டுகளின் முடிவை [முடிக்கப்பட்ட மாதிரியில்](../../examples/insert-seats.sc) பார்க்கலாம்.
 
 ## வெட்டுவதற்கு முன் முன்னோட்டம்
 
@@ -57,7 +57,7 @@ cargo test --locked
 python3 tests/solidcraft.py --cli /path/to/solidcraft-cli
 ```
 
-SolidCraft 0.46.2 மற்றும் 0.48.1 CLI பதிப்புகளுடன் ஒருங்கிணைப்புச் சோதனை வெற்றியடைந்தது. CLI அல்லது MCP நிரல்களில் மாதிரியைத் திருத்தாமல் அளவுகளைப் பெற, `plugin.run` வழியாக `applica`-ஐ `solo_quote: true` உடன் அழைக்கவும். SolidInserts, [SolidCraft செருகுநிரல் இயக்கச் சூழலைப்](https://github.com/tangency-labs/solidcraft/blob/v0.46.2/docs/plugins.md) பயன்படுத்துகிறது.
+SolidCraft 0.53.0 மற்றும் 0.67.1 CLI பதிப்புகளுடன் ஒருங்கிணைப்புச் சோதனை வெற்றியடைந்தது. CLI அல்லது MCP நிரல்களில் மாதிரியைத் திருத்தாமல் அளவுகளைப் பெற, `plugin.run` வழியாக `applica`-ஐ `solo_quote: true` உடன் அழைக்கவும். SolidInserts, [SolidCraft செருகுநிரல் இயக்கச் சூழலைப்](https://github.com/tangency-labs/solidcraft/blob/v0.53.0/docs/plugins.md) பயன்படுத்துகிறது.
 
 ## உரிமமும் ஆதரவும்
 

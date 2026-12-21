@@ -9,3 +9,4 @@ SolidInserts code is under the [MIT License](LICENSE). Third-party material reta
 - The desktop patch from SolidInserts 1.1.0 targets SolidCraft 0.42.0. The SolidCraft source tree carries its own licences and credits.
 - [SolidCraft Gears](https://github.com/bherbruck/solidcraft-gears) served as a reference for the repository layout and plugin build.
 - The preview screenshot shows SolidCraft in use.
+- The four Workshop illustrations in `assets/workshop/` were created for SolidInserts and are distributed under the project MIT licence. They are schematic illustrations, not screenshots.

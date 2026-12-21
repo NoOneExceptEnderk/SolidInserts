@@ -15,7 +15,7 @@ Mit **Captive Nut Pockets** erstellst du innenliegende Taschen für Sechskantmut
 
 ## SolidInserts ausprobieren
 
-SolidInserts 1.3.1 funktioniert mit den offiziellen Versionen [SolidCraft Desktop 0.46.2](https://github.com/tangency-labs/solidcraft/releases/tag/v0.46.2) und [SolidCraft Desktop 0.48.1](https://github.com/tangency-labs/solidcraft/releases/tag/v0.48.1) ohne Patch. Die Kompatibilität mit 0.48.1 wurde unter Linux geprüft.
+**[SolidInserts 1.4.0](../workshop.md) · [SolidCraft Desktop ≥ 0.53.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.53.0)**
 
 1. Lade das Plugin-ZIP aus den [Releases](https://github.com/NoOneExceptEnderk/SolidInserts/releases) herunter. Du kannst das Plugin auch mit den Befehlen unten erstellen. Dabei entsteht `dist/solidinserts-<Version>.zip`.
 2. Installiere das ZIP über **Datei → Plugins…**. Für die manuelle Installation entpacke den gesamten Ordner `solidinserts` einschließlich seiner Ressourcen in den Plugin-Ordner deines Systems.
@@ -26,7 +26,7 @@ SolidInserts 1.3.1 funktioniert mit den offiziellen Versionen [SolidCraft Deskto
    | Windows | `%LOCALAPPDATA%\SolidCraft\plugins\` |
    | macOS | `~/Library/Application Support/SolidCraft/plugins/` |
 
-3. Öffne die [Musterplatte mit Bohrungen von Ø3 und Ø4 mm](../../examples/pilot-holes.sc). Öffne **Model → Plugins → Insert Seats**. Wähle die kreisförmigen Kanten auf der Einsetzseite über **Hole rims**. Wähle Serie und Gewinde, prüfe die Vorschau und klicke auf **Run**. Die [fertige Musterplatte](../../examples/insert-seats.sc) zeigt das Ergebnis.
+3. Öffne die [Musterplatte mit Bohrungen von Ø3 und Ø4 mm](../../examples/pilot-holes.sc). Öffne **Model → Plugins → Insert Seats**. Wähle die kreisförmigen Kanten auf der Einsetzseite über **Hole locations**. Wähle Serie und Gewinde, prüfe die Vorschau und klicke auf **Run**. Die [fertige Musterplatte](../../examples/insert-seats.sc) zeigt das Ergebnis.
 
 ## Schnitte in der Vorschau prüfen
 
@@ -57,7 +57,7 @@ cargo test --locked
 python3 tests/solidcraft.py --cli /path/to/solidcraft-cli
 ```
 
-Der Integrationstest war mit den CLIs von SolidCraft 0.46.2 und 0.48.1 erfolgreich. In CLI- oder MCP-Skripten liefert `applica` über `plugin.run` mit `solo_quote: true` die Maße, ohne das Modell zu ändern. SolidInserts nutzt die [Plugin-Laufzeit von SolidCraft](https://github.com/tangency-labs/solidcraft/blob/v0.46.2/docs/plugins.md).
+Der Integrationstest war mit den CLIs von SolidCraft 0.53.0 und 0.67.1 erfolgreich. In CLI- oder MCP-Skripten liefert `applica` über `plugin.run` mit `solo_quote: true` die Maße, ohne das Modell zu ändern. SolidInserts nutzt die [Plugin-Laufzeit von SolidCraft](https://github.com/tangency-labs/solidcraft/blob/v0.53.0/docs/plugins.md).
 
 ## Lizenz und Unterstützung
 

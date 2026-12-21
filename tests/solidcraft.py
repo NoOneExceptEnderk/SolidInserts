@@ -417,6 +417,56 @@ def test_captive_nut_auto(cad):
     print("PASS automatic M3/M4, ±0.25 mm threshold, ties, bore warning and manual override")
 
 
+def test_new_screw_holes(cad):
+    inspect = step("document.inspect", timeline="summary", bodies=False)
+    faces = step("model.faces", body="Body1")
+    edges = step("model.edges", body="Body1")
+    measure_body = step("inspect.measure", bodies=["Body1"])
+    design = cad.root / "rims-and-blank-faces.sc"
+    _, _, face_data, edge_data, original = cad.run([
+        step("solid.box", length=42, width=30, height=18, name="Plate"),
+        step("solid.hole", position=[8, 8, 18], diameter=3, depth=10),
+        faces, edges, measure_body,
+    ], save=design)
+    top = next(face for face in face_data["faces"] if face["name"] == "F1:+z")
+    bottom = next(face for face in face_data["faces"] if face["name"] == "F2:bore:base")
+    rim = next(edge for edge in edge_data["edges"] if edge["name"] == "F1:+z|F2:bore:side:0")
+    existing = {"type": "edge", "body": "Body1", "index": rim["index"], "point": rim["mid"]}
+    center = {"type": "face", "body": "Body1", "index": top["index"], "point": [22, 8, 18]}
+    floor = {"type": "face", "body": "Body1", "index": bottom["index"], "point": [8, 8, 8]}
+    m3 = "M3 × 0,50"
+
+    before, quote, untouched, result, after, cut_faces, cut, _, undone = cad.run([
+        inspect, cad.plugin(hole_picks=[existing], hole_center=[center], solo_quote=True), inspect,
+        cad.plugin(hole_picks=[existing, center], filettatura=m3, hole_depth_mm=10),
+        inspect, faces, measure_body, step("edit.undo"), measure_body,
+    ], design=design)
+    assert before["timeline"] == untouched["timeline"] and before["undo"] == untouched["undo"]
+    new_seat = quote["result"]["sedi"][1]
+    assert new_seat["diametro_attuale_mm"] is None
+    assert new_seat["filettatura"] == m3
+    assert (new_seat["diametro_foro_mm"], new_seat["profondita_foro_mm"]) == (3.4, 8.7)
+    assert result["result"]["applicate"] == 2 and after["undo"] == before["undo"] + 1
+    assert after["timeline"][-1]["type"] == "HoleFeature"
+    for x, radius in [(8, 1.5), (8, 2), (22, 1.7), (22, 2)]:
+        assert_cylinder(cut_faces, x, 8, radius)
+    expected_removed = math.pi * ((2**2 - 1.5**2) * 6.7 + 2**2 * 6.7 + 1.7**2 * 3.3)
+    close(measure(original) - measure(cut), expected_removed)
+    close(measure(undone), measure(original))
+
+    recognized, = cad.run([cad.plugin(hole_picks=[floor], solo_quote=True)], design=design)
+    assert recognized["result"]["sedi"][0]["diametro_attuale_mm"] == 3
+    assert recognized["result"]["sedi"][0]["centro_mm"] == [8, 8, 18]
+    cad.run([cad.plugin(hole_picks=[center], filettatura=m3, hole_depth_mm=5)], design=design,
+            expect_error="Hole depth must exceed the seat depth")
+    cad.run([cad.plugin(hole_picks=[{**center, "point": [0.5, 8, 18]}], filettatura=m3)],
+            design=design, expect_error="reaches a nearby edge")
+    thin = {"type": "face", "body": "Body1", "index": top["index"], "point": [22, 8, 3]}
+    cad.run([step("solid.box", length=42, width=30, height=3), cad.plugin(hole_picks=[thin], filettatura=m3)],
+            expect_error="Leave material below the seat floor")
+    print("PASS existing bore and new screw hole with seat in one Run, one Undo, and blind-hole floor recognition")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--cli", default="solidcraft-cli")
@@ -445,6 +495,7 @@ def main():
         run_tests(cad)
         test_captive_nut_pockets(cad)
         test_captive_nut_auto(cad)
+        test_new_screw_holes(cad)
 
 
 if __name__ == "__main__":

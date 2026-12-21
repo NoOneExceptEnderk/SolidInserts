@@ -50,6 +50,24 @@ impl exports::craft::plugin::dialog_provider::Guest for SolidInserts {
         let Ok(mut values) = serde_json::from_str::<Value>(&values) else {
             return Ok("{}".into());
         };
+        if entry == "applica" {
+            use crate::catalog::{AUTO, LEGACY_AUTO, Series, thread_choices};
+
+            let mut patch = json!({});
+            // Legacy script values remain valid but only the catalog labels appear in the dialog.
+            if values["filettatura"] != LEGACY_AUTO {
+                let choices: Vec<_> = std::iter::once(AUTO).chain(thread_choices()).collect();
+                patch["filettatura"] = json!({"choices": choices});
+            }
+            let series = [Series::Standard, Series::Corto, Series::Voron].map(Series::label);
+            if values["serie"]
+                .as_str()
+                .is_none_or(|value| series.contains(&value))
+            {
+                patch["serie"] = json!({"choices": series});
+            }
+            return Ok(patch.to_string());
+        }
         if entry != nut_pockets::ENTRY {
             return Ok("{}".into());
         }

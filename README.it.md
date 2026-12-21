@@ -7,17 +7,17 @@
 
 [English](README.md) · **Italiano** · [Español](docs/readme/es.md) · [Français](docs/readme/fr.md) · [Deutsch](docs/readme/de.md) · [Português (Portugal)](docs/readme/pt.md) · [Русский](docs/readme/ru.md) · [简体中文](docs/readme/zh-CN.md) · [தமிழ்](docs/readme/ta.md)
 
-[Guida utente per la 1.1.0](https://github.com/NoOneExceptEnderk/SolidInserts/blob/v1.1.0/docs/user-guide.it.md)
+[Guida illustrata alla 1.4.0 (inglese)](docs/workshop.md)
 
-Crea sedi per inserti filettati a caldo e tasche interne per dadi prigionieri partendo da fori esistenti in SolidCraft Desktop.
+Crea sedi per inserti filettati a caldo e tasche per dadi prigionieri in SolidCraft Desktop. Seleziona i fori esistenti o fai clic su una faccia piana per creare un foro insieme alla sua sede.
+
+![SolidInserts: inserto a caldo e dado prigioniero](assets/workshop/cover.png)
 
 SolidInserts usa il bordo circolare del foro per posizionare la sede. Scegli una serie CNC Kitchen e la misura della vite, poi ricava più sedi in una sola operazione. Schizzi e tagli restano modificabili nella cronologia di SolidCraft. Basta un **Annulla** per ritirare tutti i tagli.
 
 ## Prova SolidInserts
 
-SolidInserts 1.3.1 funziona senza patch sulle versioni ufficiali [SolidCraft Desktop 0.46.2](https://github.com/tangency-labs/solidcraft/releases/tag/v0.46.2) e [SolidCraft Desktop 0.48.1](https://github.com/tangency-labs/solidcraft/releases/tag/v0.48.1). La compatibilità con la 0.48.1 è stata verificata su Linux.
-
-1. Scarica lo ZIP del plugin dai [rilasci](https://github.com/NoOneExceptEnderk/SolidInserts/releases). Puoi anche compilare il plugin con i comandi riportati sotto per generare `dist/solidinserts-<versione>.zip`.
+1. Scarica `solidinserts-1.4.0.zip` dai [rilasci](https://github.com/NoOneExceptEnderk/SolidInserts/releases). Usa [SolidCraft Desktop 0.53.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.53.0) o successivo.
 2. Installa lo ZIP da **File → Plugin…**. Per l’installazione manuale, estrai l’intera cartella `solidinserts`, comprese le risorse, nella cartella dei plugin del tuo sistema.
 
    | Sistema | Cartella dei plugin |
@@ -26,11 +26,17 @@ SolidInserts 1.3.1 funziona senza patch sulle versioni ufficiali [SolidCraft Des
    | Windows | `%LOCALAPPDATA%\SolidCraft\plugins\` |
    | macOS | `~/Library/Application Support/SolidCraft/plugins/` |
 
-3. Apri il [provino con fori Ø3 e Ø4 mm](examples/pilot-holes.sc). Nella barra degli strumenti apri **Modella → Plugin → Insert Seats**. Il campo **Hole rims** è già attivo quando si apre il pannello. Fai clic sui bordi circolari dal lato in cui entreranno gli inserti. Imposta serie e filettatura, controlla l’anteprima e premi **Esegui**. Il [provino finito](examples/insert-seats.sc) mostra i tagli ottenuti.
+3. Apri il [provino con fori Ø3 e Ø4 mm](examples/pilot-holes.sc). Nella barra degli strumenti apri **Modella → Plugin → Insert Seats**. Il campo **Hole locations** è già attivo quando si apre il pannello. Fai clic sui bordi circolari dal lato in cui entreranno gli inserti. Imposta serie e filettatura, controlla l’anteprima e premi **Esegui**. Il [provino finito](examples/insert-seats.sc) mostra i tagli ottenuti.
 
 ## Guarda l’anteprima prima di applicare i tagli
 
 SolidCraft aggiorna l’anteprima 3D quando selezioni i bordi o cambi le impostazioni. **Annulla** chiude il pannello e scarta l’anteprima. **Esegui** applica tutti i tagli in una sola operazione annullabile. La tendina **Type** mostra un’illustrazione per ogni serie.
+
+## Crea il foro per la vite insieme alla sede
+
+In **Insert Seats**, usa **Hole locations** e clicca una faccia piana nel punto in cui vuoi forare. **Automatic** usa M3 per un foro nuovo. Puoi scegliere un’altra misura in **Screw thread**. La profondità predefinita del foro è quella della sede più 2 mm. Puoi cambiarla in **Screw hole depth**.
+
+Se il foro esiste già, seleziona il suo bordo circolare d’ingresso. Nella stessa esecuzione puoi includere più imbocchi e centri su facce diverse. In questo selettore SolidCraft conserva un centro per faccia. Per spostarlo, fai clic sulla faccia per rimuovere la selezione, poi fai clic nella nuova posizione.
 
 ## Inserti supportati
 
@@ -68,7 +74,9 @@ cargo test --locked
 python3 tests/solidcraft.py --cli /path/to/solidcraft-cli
 ```
 
-La suite di integrazione è passata con le CLI di SolidCraft 0.46.2 e 0.48.1. Negli script CLI o MCP puoi chiamare `applica` o `captive-nut-pockets` tramite `plugin.run` con `solo_quote: true` per ottenere le quote senza modificare il modello. SolidInserts usa il [runtime dei plugin di SolidCraft](https://github.com/tangency-labs/solidcraft/blob/v0.46.2/docs/plugins.md).
+La suite di integrazione è passata con le CLI di SolidCraft 0.53.0 e 0.67.1 su Linux. Negli script CLI o MCP puoi chiamare `applica` o `captive-nut-pockets` tramite `plugin.run` con `solo_quote: true` per ottenere le quote senza modificare il modello. SolidInserts usa il [runtime dei plugin di SolidCraft](https://github.com/tangency-labs/solidcraft/blob/v0.53.0/docs/plugins.md).
+
+Dopo la compilazione, esegui `python3 tests/workshop.py` (Python 3.11+) per controllare la scheda rispetto allo ZIP e alla galleria.
 
 ## Licenza e supporto
 

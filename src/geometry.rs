@@ -10,7 +10,7 @@ pub const TOLERANCE_MM: f64 = 0.01;
 const MAX_SELECTION: usize = 24;
 const SEAT_NAME_PREFIX: &str = "SolidInserts · ";
 
-type Point = [f64; 3];
+pub(crate) type Point = [f64; 3];
 
 pub(crate) fn difference(a: Point, b: Point) -> Point {
     std::array::from_fn(|i| a[i] - b[i])
@@ -54,6 +54,7 @@ pub enum Pick {
     Face {
         body: String,
         index: usize,
+        point: Option<Point>,
     },
     #[serde(other)]
     Other,
@@ -99,12 +100,21 @@ struct Face {
     sheet_face: Option<String>,
 }
 
-struct Topology {
+pub(crate) struct Topology {
     edges: Vec<Edge>,
     faces: Vec<Face>,
 }
 
 impl Topology {
+    pub(crate) fn load(host: &mut impl Host, body: &str, lang: Language) -> Result<Self, String> {
+        let faces = host.run("model.faces", json!({"body": body}))?;
+        let edges = host.run("model.edges", json!({"body": body}))?;
+        Ok(Self {
+            faces: decode_list(&faces, "faces", lang)?,
+            edges: decode_list(&edges, "edges", lang)?,
+        })
+    }
+
     fn face(&self, name: &str) -> Option<&Face> {
         self.faces
             .iter()
@@ -113,6 +123,52 @@ impl Topology {
 
     fn neighbours(&self, edge: &Edge) -> impl Iterator<Item = &Face> {
         edge.incident().filter_map(|name| self.face(name))
+    }
+
+    pub(crate) fn entrance_clearance(
+        &self,
+        host: &mut impl Host,
+        body: &str,
+        plane_name: &str,
+        center: Point,
+        bore_side: Option<&str>,
+        lang: Language,
+    ) -> Result<f64, String> {
+        let plane = self.face(plane_name);
+        let mut distance = f64::INFINITY;
+        for edge in &self.edges {
+            if !edge.incident().any(|name| name == plane_name)
+                || bore_side.is_some_and(|side| edge.incident().any(|name| name == side))
+            {
+                continue;
+            }
+            let analytic = plane.and_then(|plane| {
+                self.neighbours(edge)
+                    .filter(|other| other.index != plane.index)
+                    .find_map(|other| planar_edge_distance(edge, plane, other, center))
+            });
+            if let Some(analytic) = analytic {
+                distance = distance.min(analytic);
+                continue;
+            }
+            let measure = host.run(
+                "inspect.measure",
+                json!({"items": [
+                    {"type": "vertex", "body": body, "index": 0, "point": center},
+                    edge_pick(body, edge)
+                ]}),
+            )?;
+            distance = distance.min(number(&measure, "distance_mm", lang)?);
+        }
+        distance.is_finite().then_some(distance).ok_or_else(|| {
+            local_format!(
+                lang,
+                [
+                    "Impossibile misurare i bordi attorno all’imbocco.",
+                    "Could not measure the edges around the opening."
+                ]
+            )
+        })
     }
 }
 
@@ -298,7 +354,7 @@ impl<'a, H: Host> Planner<'a, H> {
         let lang = self.host.lang;
         let (body, index, edge_point) = match pick {
             Pick::Edge { body, index, point } => (body, index, Some(point)),
-            Pick::Face { body, index } => (body, index, None),
+            Pick::Face { body, index, .. } => (body, index, None),
             Pick::Other => {
                 return Err(local_format!(
                     lang,
@@ -423,43 +479,114 @@ impl<'a, H: Host> Planner<'a, H> {
 
     pub fn entrance_clearance(&mut self, mouth: &Mouth) -> Result<f64, String> {
         let lang = self.host.lang;
-        let topology = &self.bodies[&mouth.body];
-        let plane = topology.face(&mouth.plane_name);
-        let mut distance = f64::INFINITY;
-        for edge in &topology.edges {
-            if !edge.incident().any(|name| name == mouth.plane_name)
-                || edge.incident().any(|name| name == mouth.side_name)
-            {
-                continue;
-            }
-            let analytic = plane.and_then(|plane| {
-                topology
-                    .neighbours(edge)
-                    .filter(|other| other.index != plane.index)
-                    .find_map(|other| planar_edge_distance(edge, plane, other, mouth.center))
-            });
-            if let Some(analytic) = analytic {
-                distance = distance.min(analytic);
-                continue;
-            }
-            let measure = self.host.run(
-                "inspect.measure",
-                json!({"items":[
-                    {"type":"vertex","body":mouth.body,"index":0,"point":mouth.center},
-                    edge_pick(&mouth.body, edge)
-                ]}),
-            )?;
-            distance = distance.min(number(&measure, "distance_mm", lang)?);
-        }
-        distance.is_finite().then_some(distance).ok_or_else(|| {
+        self.bodies[&mouth.body].entrance_clearance(
+            &mut self.host,
+            &mouth.body,
+            &mouth.plane_name,
+            mouth.center,
+            (!mouth.side_name.is_empty()).then_some(mouth.side_name.as_str()),
+            lang,
+        )
+    }
+
+    pub(crate) fn insert_location(&mut self, pick: Pick) -> Result<(Mouth, bool), String> {
+        let Pick::Face {
+            body,
+            index,
+            point: click,
+        } = &pick
+        else {
+            return self.mouth(pick).map(|mouth| (mouth, false));
+        };
+        let lang = self.host.lang;
+        self.load(body)?;
+        let topology = &self.bodies[body];
+        let face = topology.faces.iter().find(|face| face.index == *index);
+        let Some(face) = face.filter(|face| face.exact && face.plane_normal.is_some()) else {
+            return self.mouth(pick).map(|mouth| (mouth, false));
+        };
+        let invalid = || {
             local_format!(
                 lang,
                 [
-                    "Impossibile misurare i bordi attorno all’imbocco.",
-                    "Could not measure the edges around the opening."
+                    "Clicca il centro su una faccia piana piena o seleziona il bordo d’ingresso del foro.",
+                    "Click the center on a flat face or select the hole's circular rim."
                 ]
             )
-        })
+        };
+        let name = face.name.as_deref().ok_or_else(invalid)?;
+        // A pick through a native blind hole can hit its bottom instead of the entry face.
+        if name.ends_with(":bore:base") {
+            let bore = topology
+                .edges
+                .iter()
+                .filter(|edge| edge.incident().any(|side| side == name))
+                .flat_map(|edge| topology.neighbours(edge))
+                .find(|side| side.cylinder.is_some())
+                .ok_or_else(invalid)?;
+            return self
+                .mouth(Pick::Face {
+                    body: body.clone(),
+                    index: bore.index,
+                    point: None,
+                })
+                .map(|mouth| (mouth, false));
+        }
+        let center = click.ok_or_else(invalid)?;
+        let location = self.host.run(
+            "inspect.classify_points",
+            json!({"body": body, "face": name, "points": [center]}),
+        )?;
+        let location = &location["results"][0];
+        let outward = point(&location["normal"])
+            .filter(|_| location["class"] == "on" && location["face"] == name)
+            .ok_or_else(invalid)?;
+        Ok((
+            Mouth {
+                body: body.clone(),
+                center,
+                outward,
+                plane_name: name.to_owned(),
+                diameter: 0.0,
+                pilot_depth: 0.0,
+                can_deepen: false,
+                side_name: String::new(),
+                edge_name: String::new(),
+            },
+            true,
+        ))
+    }
+
+    pub(crate) fn has_seat_floor(&mut self, mouth: &Mouth, depth: f64) -> Result<bool, String> {
+        let floor: Point = std::array::from_fn(|axis| {
+            mouth.center[axis] - mouth.outward[axis] * (depth + TOLERANCE_MM)
+        });
+        let location = self.host.run(
+            "inspect.classify_points",
+            json!({"body": mouth.body, "points": [floor]}),
+        )?;
+        Ok(location["results"][0]["class"] == "inside")
+    }
+
+    pub(crate) fn drill_seat(
+        &mut self,
+        mouth: &Mouth,
+        diameter: f64,
+        depth: f64,
+    ) -> Result<u64, String> {
+        let result = self.host.run(
+            "solid.hole",
+            json!({
+                "position": mouth.center.map(|coordinate| format!("{coordinate} mm")),
+                "targets": [mouth.body],
+                "diameter": format!("{} mm", mouth.diameter),
+                "depth": format!("{} mm", mouth.pilot_depth),
+                "type": "counterbore",
+                "cb_diameter": format!("{diameter} mm"),
+                "cb_depth": format!("{depth} mm"),
+            }),
+        )?;
+        id(&result, "feature", self.host.lang)
     }
 
     fn reserve_feature_names(&mut self, name: &str) -> (String, String) {
@@ -505,7 +632,7 @@ impl<'a, H: Host> Planner<'a, H> {
                 ]
             )
         };
-        let Pick::Face { body, index } = pick else {
+        let Pick::Face { body, index, .. } = pick else {
             return Err(invalid());
         };
         self.load(&body)?;
@@ -853,15 +980,8 @@ impl<'a, H: Host> Planner<'a, H> {
     fn load(&mut self, body: &str) -> Result<(), String> {
         let lang = self.host.lang;
         if !self.bodies.contains_key(body) {
-            let faces = self.host.run("model.faces", json!({"body":body}))?;
-            let edges = self.host.run("model.edges", json!({"body":body}))?;
-            self.bodies.insert(
-                body.into(),
-                Topology {
-                    faces: decode_list(&faces, "faces", lang)?,
-                    edges: decode_list(&edges, "edges", lang)?,
-                },
-            );
+            self.bodies
+                .insert(body.into(), Topology::load(&mut self.host, body, lang)?);
         }
         Ok(())
     }

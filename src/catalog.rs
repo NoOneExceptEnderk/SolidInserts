@@ -22,48 +22,63 @@ impl Series {
 }
 
 pub const AUTO: &str = "Automatic (nominal Ø)";
-const LEGACY_AUTO: &str = "Automatica (Ø nominale)";
+pub const DEFAULT_NEW_THREAD: &str = "M3 × 0,50";
+pub(crate) const LEGACY_AUTO: &str = "Automatica (Ø nominale)";
 const AUTO_TOLERANCE_MM: f64 = 0.05;
 
 struct Thread {
     label: &'static str,
     nominal: f64,
+    clearance_mm: f64,
 }
 
 const THREADS: [Thread; 8] = [
     Thread {
         label: "M2 × 0,40",
         nominal: 2.0,
+        clearance_mm: 2.4,
     },
     Thread {
         label: "M2,5 × 0,45",
         nominal: 2.5,
+        clearance_mm: 2.9,
     },
     Thread {
         label: "M3 × 0,50",
         nominal: 3.0,
+        clearance_mm: 3.4,
     },
     Thread {
         label: "M4 × 0,70",
         nominal: 4.0,
+        clearance_mm: 4.5,
     },
     Thread {
         label: "M5 × 0,80",
         nominal: 5.0,
+        clearance_mm: 5.5,
     },
     Thread {
         label: "M6 × 1,00",
         nominal: 6.0,
+        clearance_mm: 6.6,
     },
     Thread {
         label: "M8 × 1,25",
         nominal: 8.0,
+        clearance_mm: 9.0,
     },
     Thread {
         label: "M10 × 1,50",
         nominal: 10.0,
+        clearance_mm: 11.0,
     },
 ];
+
+#[cfg(target_arch = "wasm32")]
+pub fn thread_choices() -> impl Iterator<Item = &'static str> {
+    THREADS.iter().map(|size| size.label)
+}
 
 pub struct Insert {
     pub thread: &'static str,
@@ -71,6 +86,7 @@ pub struct Insert {
     pub length_mm: f64,
     pub bore_mm: f64,
     pub wall_mm: f64,
+    pub clearance_mm: f64,
 }
 
 impl Insert {
@@ -153,6 +169,7 @@ pub fn choose(
         length_mm,
         bore_mm,
         wall_mm,
+        clearance_mm: thread.clearance_mm,
     })
 }
 
@@ -189,6 +206,7 @@ mod tests {
             serde_json::from_str(include_str!("../plugin.json")).unwrap();
         let options: Vec<_> = std::iter::once(AUTO)
             .chain(THREADS.iter().map(|size| size.label))
+            .chain(std::iter::once(LEGACY_AUTO))
             .collect();
         let entries = manifest["runtime"]["entries"].as_array().unwrap();
         assert_eq!(manifest["version"], env!("CARGO_PKG_VERSION"));
@@ -205,22 +223,31 @@ mod tests {
         );
         assert_eq!(apply["name"], "applica");
         assert_eq!(apply["effect"], "edit");
-        let schema = &apply["input_schema"];
-        let fields = &schema["properties"];
-        assert_eq!(
-            schema["required"],
-            serde_json::json!(["hole_picks", "serie", "filettatura"])
-        );
+        let fields = &apply["input_schema"]["properties"];
         assert_eq!(
             fields["hole_picks"]["x-solidcraft-selection"],
-            serde_json::json!({"version": 1, "accept": ["edge"]})
+            serde_json::json!({"version": 1, "accept": ["edge", "face"]})
         );
-        assert_eq!(fields["hole_picks"]["minItems"], 1);
-        assert_eq!(fields["filettatura"]["enum"], serde_json::json!(options));
+        assert_eq!(
+            fields
+                .as_object()
+                .unwrap()
+                .values()
+                .filter(|field| field.get("x-solidcraft-selection").is_some())
+                .count(),
+            1
+        );
+        assert_eq!(fields["hole_picks"]["maxItems"], 24);
+        let thread_choices: Vec<_> = fields["filettatura"]["oneOf"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|choice| choice["const"].as_str().unwrap())
+            .collect();
+        assert_eq!(thread_choices, options);
         assert_eq!(fields["filettatura"]["default"], AUTO);
         let series = [Series::Standard, Series::Corto, Series::Voron];
         let series_choices = fields["serie"]["oneOf"].as_array().unwrap();
-        assert_eq!(series_choices.len(), series.len());
         for (choice, (value, file)) in series_choices.iter().zip(
             series
                 .map(Series::label)

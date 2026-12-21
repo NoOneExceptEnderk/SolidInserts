@@ -3,13 +3,13 @@
   "id": "solidinserts",
   "name": "SolidInserts",
   "kind": "plugin",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "licence": "MIT",
-  "min_app_version": "0.46.2",
-  "summary": "Create heat-set insert seats and captive hex nut pockets in existing holes.",
-  "description": "Select circular hole rims to cut seats for heat-set inserts or internal pockets for DIN 934 hex nuts. Captive Nut Pockets can estimate print pause heights and save the build-plate face for Send to Slicer. The cuts stay editable in the SolidCraft timeline.",
+  "min_app_version": "0.53.0",
+  "summary": "Cut seats for heat-set inserts and pockets for captive hex nuts in 3D prints. Pick existing holes or drill a new hole with its insert seat.",
+  "description": "docs/workshop.md",
   "category": "mechanical",
-  "tags": ["3d-printing", "heat-set-inserts", "captive-nuts", "fasteners"],
+  "tags": ["3d-printing", "heat-set-inserts", "captive-nuts", "fasteners", "threaded-inserts", "din-934", "fdm"],
   "permissions": [
     "commands:body",
     "commands:document",
@@ -20,7 +20,10 @@
     "commands:solid"
   ],
   "files": [
-    { "asset": "solidinserts-1.3.1.zip", "role": "package" },
-    { "path": "assets/screenshots/insert-seat-preview.png", "role": "image" }
+    { "asset": "solidinserts-1.4.0.zip", "role": "package" },
+    { "path": "assets/workshop/cover.png", "role": "image" },
+    { "path": "assets/workshop/seats.png", "role": "image" },
+    { "path": "assets/workshop/new-hole.png", "role": "image" },
+    { "path": "assets/workshop/nut-pocket.png", "role": "image" }
   ]
 }

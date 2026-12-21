@@ -15,7 +15,7 @@ SolidInserts привязывает каждое посадочное место
 
 ## Как попробовать SolidInserts
 
-SolidInserts 1.3.1 работает без патчей в официальных версиях [SolidCraft Desktop 0.46.2](https://github.com/tangency-labs/solidcraft/releases/tag/v0.46.2) и [SolidCraft Desktop 0.48.1](https://github.com/tangency-labs/solidcraft/releases/tag/v0.48.1). Совместимость с 0.48.1 проверена в Linux.
+**[SolidInserts 1.4.0](../workshop.md) · [SolidCraft Desktop ≥ 0.53.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.53.0)**
 
 1. Скачайте ZIP плагина из раздела [Releases](https://github.com/NoOneExceptEnderk/SolidInserts/releases). Плагин также можно собрать командами ниже. Результат появится в `dist/solidinserts-<version>.zip`.
 2. Установите ZIP через **Файл → Plugins…**. Для ручной установки распакуйте папку `solidinserts` целиком, вместе с ресурсами, в каталог плагинов своей системы.
@@ -26,7 +26,7 @@ SolidInserts 1.3.1 работает без патчей в официальны�
    | Windows | `%LOCALAPPDATA%\SolidCraft\plugins\` |
    | macOS | `~/Library/Application Support/SolidCraft/plugins/` |
 
-3. Откройте [образец с отверстиями Ø3 и Ø4 мм](../../examples/pilot-holes.sc). Откройте **Model → Plugins → Insert Seats**. В поле **Hole rims** выберите круглые кромки со стороны установки вставок. Выберите серию и размер резьбы, проверьте предварительный просмотр и нажмите **Run**. Результат можно посмотреть в [готовом образце](../../examples/insert-seats.sc).
+3. Откройте [образец с отверстиями Ø3 и Ø4 мм](../../examples/pilot-holes.sc). Откройте **Model → Plugins → Insert Seats**. В поле **Hole locations** выберите круглые кромки со стороны установки вставок. Выберите серию и размер резьбы, проверьте предварительный просмотр и нажмите **Run**. Результат можно посмотреть в [готовом образце](../../examples/insert-seats.sc).
 
 ## Предварительный просмотр вырезов
 
@@ -57,7 +57,7 @@ cargo test --locked
 python3 tests/solidcraft.py --cli /path/to/solidcraft-cli
 ```
 
-Интеграционный тест прошёл с CLI SolidCraft 0.46.2 и 0.48.1. Из скриптов CLI или MCP вызовите `applica` через `plugin.run` с параметром `solo_quote: true`, чтобы получить размеры без изменения модели. SolidInserts использует [среду выполнения плагинов SolidCraft](https://github.com/tangency-labs/solidcraft/blob/v0.46.2/docs/plugins.md).
+Интеграционный тест прошёл с CLI SolidCraft 0.53.0 и 0.67.1. Из скриптов CLI или MCP вызовите `applica` через `plugin.run` с параметром `solo_quote: true`, чтобы получить размеры без изменения модели. SolidInserts использует [среду выполнения плагинов SolidCraft](https://github.com/tangency-labs/solidcraft/blob/v0.53.0/docs/plugins.md).
 
 ## Лицензия и поддержка
 

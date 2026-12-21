@@ -21,7 +21,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 package = Path("dist/solidinserts")
 manifest = json.loads((package / "plugin.json").read_text(encoding="utf-8"))
 series = manifest["runtime"]["entries"][0]["input_schema"]["properties"]["serie"]["oneOf"]
-images = [option["x-solidcraft-icon"] for option in series]
+images = list(dict.fromkeys(option["x-solidcraft-icon"] for option in series))
 for image in images:
     destination = package / image
     destination.parent.mkdir(parents=True, exist_ok=True)

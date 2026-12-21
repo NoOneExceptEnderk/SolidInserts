@@ -15,7 +15,7 @@ SolidInserts 使用孔口的圆形边缘定位安装孔。选择 CNC Kitchen 嵌
 
 ## 试用 SolidInserts
 
-SolidInserts 1.3.1 可在官方 [SolidCraft Desktop 0.46.2](https://github.com/tangency-labs/solidcraft/releases/tag/v0.46.2) 和 [SolidCraft Desktop 0.48.1](https://github.com/tangency-labs/solidcraft/releases/tag/v0.48.1) 上运行，无需补丁。已在 Linux 上验证与 0.48.1 的兼容性。
+**[SolidInserts 1.4.0](../workshop.md) · [SolidCraft Desktop ≥ 0.53.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.53.0)**
 
 1. 插件 ZIP 可从[发行版页面](https://github.com/NoOneExceptEnderk/SolidInserts/releases)下载。也可以使用下方命令编译插件，生成 `dist/solidinserts-<version>.zip`。
 2. 通过 **文件 → Plugins…** 安装 ZIP。手动安装时，请将包含资源文件的整个 `solidinserts` 文件夹解压到系统的插件目录。
@@ -26,7 +26,7 @@ SolidInserts 1.3.1 可在官方 [SolidCraft Desktop 0.46.2](https://github.com/t
    | Windows | `%LOCALAPPDATA%\SolidCraft\plugins\` |
    | macOS | `~/Library/Application Support/SolidCraft/plugins/` |
 
-3. 打开[带 Ø3 和 Ø4 毫米孔的示例试件](../../examples/pilot-holes.sc)。打开 **Model → Plugins → Insert Seats**。在 **Hole rims** 中选择嵌件装入一侧的孔口圆边。选择系列和螺纹规格，确认预览后点击 **Run**。[加工后的试件](../../examples/insert-seats.sc)展示了切除结果。
+3. 打开[带 Ø3 和 Ø4 毫米孔的示例试件](../../examples/pilot-holes.sc)。打开 **Model → Plugins → Insert Seats**。在 **Hole locations** 中选择嵌件装入一侧的孔口圆边。选择系列和螺纹规格，确认预览后点击 **Run**。[加工后的试件](../../examples/insert-seats.sc)展示了切除结果。
 
 ## 切除前预览
 
@@ -57,7 +57,7 @@ cargo test --locked
 python3 tests/solidcraft.py --cli /path/to/solidcraft-cli
 ```
 
-集成测试已在 SolidCraft 0.46.2 和 0.48.1 的 CLI 上通过。在 CLI 或 MCP 脚本中，可以通过 `plugin.run` 调用 `applica`，并设置 `solo_quote: true`，从而在不修改模型的情况下获取尺寸。SolidInserts 使用 [SolidCraft 插件运行时](https://github.com/tangency-labs/solidcraft/blob/v0.46.2/docs/plugins.md)。
+集成测试已在 SolidCraft 0.53.0 和 0.67.1 的 CLI 上通过。在 CLI 或 MCP 脚本中，可以通过 `plugin.run` 调用 `applica`，并设置 `solo_quote: true`，从而在不修改模型的情况下获取尺寸。SolidInserts 使用 [SolidCraft 插件运行时](https://github.com/tangency-labs/solidcraft/blob/v0.53.0/docs/plugins.md)。
 
 ## 许可证与支持
 

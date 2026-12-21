@@ -19,6 +19,7 @@ pub trait Host {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Settings {
+    hole_depth_mm: Option<f64>,
     #[serde(default)]
     serie: Series,
     #[serde(default = "automatic_thread")]
@@ -33,6 +34,7 @@ struct Settings {
     // A native viewport can pass its hit without changing the document selection.
     hole_pick: Option<Pick>,
     hole_picks: Option<Vec<Pick>>,
+    hole_center: Option<Vec<Pick>>,
 }
 
 #[derive(Deserialize, PartialEq, Eq)]
@@ -53,6 +55,7 @@ struct Seat {
     diameter: f64,
     depth: f64,
     name: String,
+    new_hole: bool,
 }
 
 pub fn execute(host: &mut impl Host, entry: &str, mut params: Value) -> Result<Value, String> {
@@ -97,7 +100,7 @@ pub fn execute(host: &mut impl Host, entry: &str, mut params: Value) -> Result<V
         ));
     }
 
-    let picks = match (settings.hole_picks, settings.hole_pick) {
+    let mut picks = match (settings.hole_picks, settings.hole_pick) {
         (Some(_), Some(_)) => {
             return Err(local_format!(
                 lang,
@@ -111,16 +114,31 @@ pub fn execute(host: &mut impl Host, entry: &str, mut params: Value) -> Result<V
         (None, Some(pick)) => Some(vec![pick]),
         (None, None) => None,
     };
+    if let Some(center) = settings.hole_center {
+        picks.get_or_insert_with(Vec::new).extend(center);
+    }
     let mut planner = Planner::new(host, picks, lang)?;
     let mut seats = Vec::<Seat>::new();
     for pick in planner.take_selection() {
-        let mouth = planner.mouth(pick)?;
+        let (mut mouth, new_hole) = planner.insert_location(pick)?;
         if seats.iter().any(|seat| seat.mouth.same_opening(&mouth)) {
             continue;
         }
-        let insert = catalog::choose(settings.serie, &settings.filettatura, mouth.diameter, lang)?;
+        let thread =
+            if new_hole && matches!(settings.filettatura.as_str(), AUTO | catalog::LEGACY_AUTO) {
+                catalog::DEFAULT_NEW_THREAD
+            } else {
+                &settings.filettatura
+            };
+        let insert = catalog::choose(settings.serie, thread, mouth.diameter, lang)?;
         let diameter = round_mm(insert.bore_mm + settings.compensazione_mm);
         let depth = round_mm(insert.depth_mm());
+        if new_hole {
+            mouth.diameter = insert.clearance_mm;
+            mouth.pilot_depth = settings
+                .hole_depth_mm
+                .unwrap_or_else(|| round_mm(depth + 2.0));
+        }
         let name = local_format!(
             lang,
             [
@@ -139,6 +157,7 @@ pub fn execute(host: &mut impl Host, entry: &str, mut params: Value) -> Result<V
             diameter,
             depth,
             name,
+            new_hole,
         });
     }
     let mut report = Vec::with_capacity(seats.len());
@@ -167,7 +186,30 @@ pub fn execute(host: &mut impl Host, entry: &str, mut params: Value) -> Result<V
                 seat.diameter
             ));
         }
-        if !seat.mouth.can_deepen && seat.depth + geometry::TOLERANCE_MM >= seat.mouth.pilot_depth {
+        if seat.new_hole {
+            if seat.mouth.pilot_depth <= seat.depth + geometry::TOLERANCE_MM {
+                issues.push(local_format!(
+                    lang,
+                    [
+                        "La profondità del foro deve superare la profondità della sede ({:.2} mm).",
+                        "Hole depth must exceed the seat depth ({:.2} mm)."
+                    ],
+                    seat.depth
+                ));
+            }
+            if !planner.has_seat_floor(&seat.mouth, seat.depth)? {
+                issues.push(local_format!(
+                    lang,
+                    [
+                        "Serve materiale sotto il fondo della sede ({:.2} mm).",
+                        "Leave material below the seat floor ({:.2} mm)."
+                    ],
+                    seat.depth
+                ));
+            }
+        } else if !seat.mouth.can_deepen
+            && seat.depth + geometry::TOLERANCE_MM >= seat.mouth.pilot_depth
+        {
             issues.push(local_format!(lang, ["La sede richiede {:.2} mm di profondità. La parete cilindrica termina a {:.2} mm; scegli un inserto più corto.", "The seat needs {:.2} mm of depth. The cylindrical wall ends at {:.2} mm; choose a shorter insert.", "Die Aufnahme benötigt {:.2} mm Tiefe. Die Zylinderwand endet bei {:.2} mm. Wähle einen kürzeren Einsatz.", "El alojamiento requiere {:.2} mm de profundidad. La pared cilíndrica termina a {:.2} mm; elige un inserto más corto.", "Le logement nécessite une profondeur de {:.2} mm. La paroi cylindrique se termine à {:.2} mm ; choisis un insert plus court.", "O alojamento precisa de {:.2} mm de profundidade. A parede cilíndrica termina a {:.2} mm; escolha um inserto mais curto."],
                 seat.depth, seat.mouth.pilot_depth,
             ));
@@ -191,7 +233,7 @@ pub fn execute(host: &mut impl Host, entry: &str, mut params: Value) -> Result<V
                 seat.mouth.body
             )
         }));
-        report.push(json!({
+        let mut row = json!({
             "foro": ordinal,
             "corpo": seat.mouth.body,
             "centro_mm": seat.mouth.center,
@@ -206,7 +248,14 @@ pub fn execute(host: &mut impl Host, entry: &str, mut params: Value) -> Result<V
             "spessore_all_ingresso_mm": wall,
             "spessore_da_scheda_mm": seat.insert.wall_mm,
             "segnalazioni": notes
-        }));
+        });
+        if seat.new_hole {
+            row["diametro_attuale_mm"] = Value::Null;
+            row["profondita_cilindrica_attuale_mm"] = Value::Null;
+            row["diametro_foro_mm"] = json!(seat.mouth.diameter);
+            row["profondita_foro_mm"] = json!(seat.mouth.pilot_depth);
+        }
+        report.push(row);
     }
     for (index, seat) in seats.iter().enumerate() {
         for (other_index, other) in seats[..index].iter().enumerate() {
@@ -237,7 +286,11 @@ pub fn execute(host: &mut impl Host, entry: &str, mut params: Value) -> Result<V
             return Err(obstacles.join(" "));
         }
         for (seat, row) in seats.iter().zip(&mut report) {
-            let feature = planner.cut(&seat.mouth, seat.diameter, seat.depth, &seat.name)?;
+            let feature = if seat.new_hole {
+                planner.drill_seat(&seat.mouth, seat.diameter, seat.depth)?
+            } else {
+                planner.cut(&seat.mouth, seat.diameter, seat.depth, &seat.name)?
+            };
             row["feature"] = json!(feature);
         }
         planner.clear_selection()?;

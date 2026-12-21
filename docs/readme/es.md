@@ -15,7 +15,7 @@ SolidInserts sitúa cada alojamiento a partir del borde circular del orificio. E
 
 ## Prueba SolidInserts
 
-SolidInserts 1.3.1 funciona sin parches con las versiones oficiales [SolidCraft Desktop 0.46.2](https://github.com/tangency-labs/solidcraft/releases/tag/v0.46.2) y [SolidCraft Desktop 0.48.1](https://github.com/tangency-labs/solidcraft/releases/tag/v0.48.1). La compatibilidad con 0.48.1 se verificó en Linux.
+**[SolidInserts 1.4.0](../workshop.md) · [SolidCraft Desktop ≥ 0.53.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.53.0)**
 
 1. Descarga el ZIP del complemento desde [Releases](https://github.com/NoOneExceptEnderk/SolidInserts/releases). También puedes compilarlo con los comandos de abajo para generar `dist/solidinserts-<versión>.zip`.
 2. Instala el ZIP desde **Archivo → Plugins…**. Para instalarlo manualmente, extrae la carpeta `solidinserts` completa, incluidos sus recursos, en la carpeta de complementos de tu sistema.
@@ -26,7 +26,7 @@ SolidInserts 1.3.1 funciona sin parches con las versiones oficiales [SolidCraft 
    | Windows | `%LOCALAPPDATA%\SolidCraft\plugins\` |
    | macOS | `~/Library/Application Support/SolidCraft/plugins/` |
 
-3. Abre la [probeta con orificios de Ø3 y Ø4 mm](../../examples/pilot-holes.sc). Abre **Model → Plugins → Insert Seats**. En **Hole rims**, selecciona los bordes circulares por el lado de entrada de los insertos. Elige la serie y la rosca, comprueba la vista previa y pulsa **Run**. La [probeta terminada](../../examples/insert-seats.sc) muestra el resultado.
+3. Abre la [probeta con orificios de Ø3 y Ø4 mm](../../examples/pilot-holes.sc). Abre **Model → Plugins → Insert Seats**. En **Hole locations**, selecciona los bordes circulares por el lado de entrada de los insertos. Elige la serie y la rosca, comprueba la vista previa y pulsa **Run**. La [probeta terminada](../../examples/insert-seats.sc) muestra el resultado.
 
 ## Vista previa del corte
 
@@ -57,7 +57,7 @@ cargo test --locked
 python3 tests/solidcraft.py --cli /path/to/solidcraft-cli
 ```
 
-La prueba de integración pasó con las CLI de SolidCraft 0.46.2 y 0.48.1. Desde scripts de CLI o MCP, llama a `applica` mediante `plugin.run` con `solo_quote: true` para obtener las cotas sin modificar el modelo. SolidInserts usa el [entorno de ejecución de complementos de SolidCraft](https://github.com/tangency-labs/solidcraft/blob/v0.46.2/docs/plugins.md).
+La prueba de integración pasó con las CLI de SolidCraft 0.53.0 y 0.67.1. Desde scripts de CLI o MCP, llama a `applica` mediante `plugin.run` con `solo_quote: true` para obtener las cotas sin modificar el modelo. SolidInserts usa el [entorno de ejecución de complementos de SolidCraft](https://github.com/tangency-labs/solidcraft/blob/v0.53.0/docs/plugins.md).
 
 ## Licencia y apoyo
 

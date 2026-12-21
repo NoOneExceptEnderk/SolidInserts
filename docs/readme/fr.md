@@ -15,7 +15,7 @@ SolidInserts positionne chaque logement à partir de l’arête circulaire du tr
 
 ## Essayer SolidInserts
 
-SolidInserts 1.3.1 fonctionne sans correctif avec les versions officielles [SolidCraft Desktop 0.46.2](https://github.com/tangency-labs/solidcraft/releases/tag/v0.46.2) et [SolidCraft Desktop 0.48.1](https://github.com/tangency-labs/solidcraft/releases/tag/v0.48.1). La compatibilité avec la version 0.48.1 a été vérifiée sous Linux.
+**[SolidInserts 1.4.0](../workshop.md) · [SolidCraft Desktop ≥ 0.53.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.53.0)**
 
 1. Téléchargez le ZIP de l’extension depuis les [versions publiées](https://github.com/NoOneExceptEnderk/SolidInserts/releases). Vous pouvez aussi compiler l’extension avec les commandes ci-dessous pour produire `dist/solidinserts-<version>.zip`.
 2. Installez le ZIP depuis **Fichier → Plugins…**. Pour une installation manuelle, extrayez le dossier `solidinserts` complet, avec ses ressources, dans le dossier des extensions de votre système.
@@ -26,7 +26,7 @@ SolidInserts 1.3.1 fonctionne sans correctif avec les versions officielles [Soli
    | Windows | `%LOCALAPPDATA%\SolidCraft\plugins\` |
    | macOS | `~/Library/Application Support/SolidCraft/plugins/` |
 
-3. Ouvrez l’[éprouvette avec des trous de Ø3 et Ø4 mm](../../examples/pilot-holes.sc). Ouvrez **Model → Plugins → Insert Seats**. Dans **Hole rims**, sélectionnez les arêtes circulaires du côté où les inserts seront posés. Choisissez la série et le filetage, vérifiez l’aperçu et cliquez sur **Run**. L’[éprouvette terminée](../../examples/insert-seats.sc) montre le résultat.
+3. Ouvrez l’[éprouvette avec des trous de Ø3 et Ø4 mm](../../examples/pilot-holes.sc). Ouvrez **Model → Plugins → Insert Seats**. Dans **Hole locations**, sélectionnez les arêtes circulaires du côté où les inserts seront posés. Choisissez la série et le filetage, vérifiez l’aperçu et cliquez sur **Run**. L’[éprouvette terminée](../../examples/insert-seats.sc) montre le résultat.
 
 ## Prévisualiser les enlèvements de matière
 
@@ -57,7 +57,7 @@ cargo test --locked
 python3 tests/solidcraft.py --cli /path/to/solidcraft-cli
 ```
 
-Le test d’intégration a réussi avec les CLI de SolidCraft 0.46.2 et 0.48.1. Dans les scripts CLI ou MCP, appelez `applica` via `plugin.run` avec `solo_quote: true` pour obtenir les cotes sans modifier le modèle. SolidInserts utilise l’[environnement d’exécution des extensions de SolidCraft](https://github.com/tangency-labs/solidcraft/blob/v0.46.2/docs/plugins.md).
+Le test d’intégration a réussi avec les CLI de SolidCraft 0.53.0 et 0.67.1. Dans les scripts CLI ou MCP, appelez `applica` via `plugin.run` avec `solo_quote: true` pour obtenir les cotes sans modifier le modèle. SolidInserts utilise l’[environnement d’exécution des extensions de SolidCraft](https://github.com/tangency-labs/solidcraft/blob/v0.53.0/docs/plugins.md).
 
 ## Licence et soutien
 

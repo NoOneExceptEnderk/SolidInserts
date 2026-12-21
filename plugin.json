@@ -1,8 +1,8 @@
 {
   "id": "solidinserts",
   "name": "SolidInserts",
-  "version": "1.3.1",
-  "description": "Create heat-set insert seats and embedded hex nut pockets in existing holes.",
+  "version": "1.4.0",
+  "description": "Create heat-set insert seats in existing holes or drill new holes with seats. Also creates embedded hex nut pockets.",
   "capabilities": ["commands@0.1", "dialog@0.1"],
   "runtime": {
     "module": "plugin.wasm",
@@ -10,21 +10,22 @@
       {
         "name": "applica",
         "effect": "edit",
+        "dialog_hook": true,
         "slots": [
           {"kind": "menu", "name": "Insert Seats"},
           {"kind": "ribbon", "name": "Insert Seats"}
         ],
         "input_schema": {
           "type": "object",
-          "required": ["hole_picks", "serie", "filettatura"],
+          "additionalProperties": true,
+          "x-solidcraft-field-order": "declared",
           "properties": {
             "hole_picks": {
               "type": "array",
-              "title": "Hole rims",
-              "description": "Select the circular rims on the side where the inserts go.",
-              "minItems": 1,
+              "title": "Hole locations",
+              "description": "Pick circular rims of existing holes or click flat faces at the centers of new holes.",
               "maxItems": 24,
-              "x-solidcraft-selection": {"version": 1, "accept": ["edge"]}
+              "x-solidcraft-selection": {"version": 1, "accept": ["edge", "face"]}
             },
             "serie": {
               "type": "string",
@@ -33,15 +34,31 @@
               "oneOf": [
                 {"const": "Standard", "title": "Standard", "x-solidcraft-icon": "assets/solidinserts/standard.svg"},
                 {"const": "Short Version", "title": "Short Version", "x-solidcraft-icon": "assets/solidinserts/short.svg"},
-                {"const": "VORON M3 × 5 × 4", "title": "VORON M3 × 5 × 4", "x-solidcraft-icon": "assets/solidinserts/voron.svg"}
+                {"const": "VORON M3 × 5 × 4", "title": "VORON M3 × 5 × 4", "x-solidcraft-icon": "assets/solidinserts/voron.svg"},
+                {"const": "standard", "x-solidcraft-icon": "assets/solidinserts/standard.svg"},
+                {"const": "Corto", "x-solidcraft-icon": "assets/solidinserts/short.svg"},
+                {"const": "corto", "x-solidcraft-icon": "assets/solidinserts/short.svg"},
+                {"const": "Voron", "x-solidcraft-icon": "assets/solidinserts/voron.svg"},
+                {"const": "voron", "x-solidcraft-icon": "assets/solidinserts/voron.svg"}
               ],
               "default": "Standard"
             },
             "filettatura": {
               "type": "string",
               "title": "Screw thread",
-              "description": "Automatic matches the nominal hole diameter within ±0.05 mm. For clearance holes, choose the screw size.",
-              "enum": ["Automatic (nominal Ø)", "M2 × 0,40", "M2,5 × 0,45", "M3 × 0,50", "M4 × 0,70", "M5 × 0,80", "M6 × 1,00", "M8 × 1,25", "M10 × 1,50"],
+              "description": "Automatic uses M3 for new holes and matches the nominal diameter within ±0.05 mm for existing holes. Choose the thread manually to override it.",
+              "oneOf": [
+                {"const": "Automatic (nominal Ø)", "title": "Automatic (M3 for new holes)"},
+                {"const": "M2 × 0,40"},
+                {"const": "M2,5 × 0,45"},
+                {"const": "M3 × 0,50"},
+                {"const": "M4 × 0,70"},
+                {"const": "M5 × 0,80"},
+                {"const": "M6 × 1,00"},
+                {"const": "M8 × 1,25"},
+                {"const": "M10 × 1,50"},
+                {"const": "Automatica (Ø nominale)"}
+              ],
               "default": "Automatic (nominal Ø)"
             },
             "compensazione_mm": {
@@ -53,6 +70,13 @@
               "minimum": -1,
               "maximum": 1,
               "multipleOf": 0.01
+            },
+            "hole_depth_mm": {
+              "type": "number",
+              "title": "Screw hole depth",
+              "description": "Measured from the entry face. Leave blank for the seat depth plus 2 mm.",
+              "unit": "mm",
+              "exclusiveMinimum": 0
             }
           }
         }
@@ -159,6 +183,7 @@
     ],
     "commands": [
       "document.inspect",
+      "inspect.classify_points",
       "model.edges",
       "model.faces",
       "inspect.measure",
@@ -170,6 +195,7 @@
       "sketch.dimension",
       "sketch.finish",
       "solid.extrude",
+      "solid.hole",
       "body.print_face",
       "select.clear"
     ],

@@ -7,17 +7,17 @@
 
 **English** · [Italiano](README.it.md) · [Español](docs/readme/es.md) · [Français](docs/readme/fr.md) · [Deutsch](docs/readme/de.md) · [Português (Portugal)](docs/readme/pt.md) · [Русский](docs/readme/ru.md) · [简体中文](docs/readme/zh-CN.md) · [தமிழ்](docs/readme/ta.md)
 
-[User guide for 1.1.0](https://github.com/NoOneExceptEnderk/SolidInserts/blob/v1.1.0/docs/user-guide.md)
+[Illustrated guide for 1.4.0](docs/workshop.md)
 
-Create heat-set insert seats and embedded hex nut pockets in existing holes with SolidCraft Desktop.
+Create heat-set insert seats and captive nut pockets in SolidCraft Desktop. Pick existing holes or click a flat face to drill a new hole with its seat.
+
+![SolidInserts: heat-set insert and captive nut](assets/workshop/cover.png)
 
 SolidInserts uses the circular edge of each hole to locate the seat. Choose a CNC Kitchen insert series and a screw size, then cut several seats in one operation. The sketches and cuts stay editable in the SolidCraft timeline. One undo removes the whole batch.
 
 ## Try SolidInserts
 
-SolidInserts 1.3.1 works on official [SolidCraft Desktop 0.46.2](https://github.com/tangency-labs/solidcraft/releases/tag/v0.46.2) and [SolidCraft Desktop 0.48.1](https://github.com/tangency-labs/solidcraft/releases/tag/v0.48.1) without patches. Compatibility with 0.48.1 was verified on Linux.
-
-1. Get the plugin ZIP from [Releases](https://github.com/NoOneExceptEnderk/SolidInserts/releases). You can also build it with the commands below to produce `dist/solidinserts-<version>.zip`.
+1. Download `solidinserts-1.4.0.zip` from [Releases](https://github.com/NoOneExceptEnderk/SolidInserts/releases). Use [SolidCraft Desktop 0.53.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.53.0) or later.
 2. Install the ZIP from **File → Plugins…**. For manual installation, extract the entire `solidinserts` folder, including its assets, into the plugins folder for your system.
 
    | OS | Plugins folder |
@@ -26,11 +26,17 @@ SolidInserts 1.3.1 works on official [SolidCraft Desktop 0.46.2](https://github.
    | Windows | `%LOCALAPPDATA%\SolidCraft\plugins\` |
    | macOS | `~/Library/Application Support/SolidCraft/plugins/` |
 
-3. Open the [sample plate with Ø3 and Ø4 mm holes](examples/pilot-holes.sc). In the ribbon, open **Model → Plugins → Insert Seats**. The **Hole rims** selector is active when the dialog opens. Click the circular rims on the side where the inserts go. Choose the series and thread size, check the preview, and press **Run**. The [finished sample](examples/insert-seats.sc) shows the resulting cuts.
+3. Open the [sample plate with Ø3 and Ø4 mm holes](examples/pilot-holes.sc). In the ribbon, open **Model → Plugins → Insert Seats**. The **Hole locations** selector is active when the dialog opens. Click the circular rims on the side where the inserts go. Choose the series and thread size, check the preview, and press **Run**. The [finished sample](examples/insert-seats.sc) shows the resulting cuts.
 
 ## Preview the cuts before applying them
 
 SolidCraft updates the 3D preview as you pick rims or change the settings. **Cancel** discards the preview. **Run** applies the cuts as one undo step. The **Type** dropdown shows an illustration for each insert series.
+
+## Create a screw hole with its insert seat
+
+In **Insert Seats**, use **Hole locations** and click a flat face at the desired center to preview the screw hole and insert seat. **Automatic** uses M3 for a new hole. You can choose another size in **Screw thread**. The default screw-hole depth is the seat depth plus 2 mm. You can override it with **Screw hole depth**.
+
+Select the circular entry rim when the hole already exists. The same run can include several rims and centers on different faces. SolidCraft keeps one center per face in this selector. To move it, click the face to remove the old selection, then click the new location.
 
 ## Supported inserts
 
@@ -68,7 +74,9 @@ cargo test --locked
 python3 tests/solidcraft.py --cli /path/to/solidcraft-cli
 ```
 
-The integration suite passed with the SolidCraft 0.46.2 and 0.48.1 CLIs. For CLI or MCP scripts, call `applica` or `captive-nut-pockets` through `plugin.run` with `solo_quote: true` to get the dimensions without editing the model. SolidInserts uses the [SolidCraft plugin runtime](https://github.com/tangency-labs/solidcraft/blob/v0.46.2/docs/plugins.md).
+The integration suite passed with the SolidCraft 0.53.0 and 0.67.1 CLIs on Linux. For CLI or MCP scripts, call `applica` or `captive-nut-pockets` through `plugin.run` with `solo_quote: true` to get the dimensions without editing the model. SolidInserts uses the [SolidCraft plugin runtime](https://github.com/tangency-labs/solidcraft/blob/v0.53.0/docs/plugins.md).
+
+After building, run `python3 tests/workshop.py` (Python 3.11+) to check the listing against the ZIP and gallery.
 
 ## License and support
 
